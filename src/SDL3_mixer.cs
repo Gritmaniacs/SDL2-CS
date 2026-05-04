@@ -190,7 +190,7 @@ namespace SDL3
 		/* This is an RWops macro in the C header. */
 		public static IntPtr Mix_LoadWAV(string file)
 		{
-			IntPtr rwops = SDL.SDL_RWFromFile(file, "rb");
+			IntPtr rwops = SDL.SDL_IOFromFile(file, "rb");
 			return Mix_LoadWAV_RW(rwops, 1);
 		}
 
