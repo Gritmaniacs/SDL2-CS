@@ -23,19 +23,14 @@
  *
  */
 
-#region Using Statements
 using System;
-using System.Diagnostics;
-#if NET6_0_OR_GREATER
 using System.Diagnostics.CodeAnalysis;
-#endif
 using System.Runtime.InteropServices;
 using System.Text;
-#endregion
 
 namespace SDL3
 {
-	public static class SDL
+	public static partial class SDL
 	{
 		#region SDL3# Variables
 
@@ -177,37 +172,6 @@ namespace SDL3
 
 		#endregion
 
-		#region SDL_stdinc.h
-
-		public static uint SDL_FOURCC(byte A, byte B, byte C, byte D)
-		{
-			return (uint) (A | (B << 8) | (C << 16) | (D << 24));
-		}
-
-		public enum SDL_bool
-		{
-			SDL_FALSE = 0,
-			SDL_TRUE = 1
-		}
-
-		/* malloc/free are used by the marshaler! -flibit */
-
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		internal static extern IntPtr SDL_malloc(IntPtr size);
-
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		internal static extern void SDL_free(IntPtr memblock);
-
-		/* Buffer.BlockCopy is not available in every runtime yet. Also,
-		 * using memcpy directly can be a compatibility issue in other
-		 * strange ways. So, we expose this to get around all that.
-		 * -flibit
-		 */
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern IntPtr SDL_memcpy(IntPtr dst, IntPtr src, IntPtr len);
-
-		#endregion
-
 		#region SDL_rwops.h
 
 		public const int RW_SEEK_SET = 0;
@@ -301,7 +265,7 @@ namespace SDL3
 
 		/* fp refers to a void* */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern IntPtr SDL_RWFromFP(IntPtr fp, SDL_bool autoclose);
+		public static extern IntPtr SDL_RWFromFP(IntPtr fp, bool autoclose);
 
 		/* mem refers to a void*, IntPtr to an SDL_RWops* */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
@@ -827,11 +791,11 @@ namespace SDL3
 		}
 
 		[DllImport(nativeLibName, EntryPoint = "SDL_SetHint", CallingConvention = CallingConvention.Cdecl)]
-		private static extern unsafe SDL_bool INTERNAL_SDL_SetHint(
+		private static extern unsafe bool INTERNAL_SDL_SetHint(
 			byte* name,
 			byte* value
 		);
-		public static unsafe SDL_bool SDL_SetHint(string name, string value)
+		public static unsafe bool SDL_SetHint(string name, string value)
 		{
 			int utf8NameBufSize = Utf8Size(name);
 			byte* utf8Name = stackalloc byte[utf8NameBufSize];
@@ -846,12 +810,12 @@ namespace SDL3
 		}
 
 		[DllImport(nativeLibName, EntryPoint = "SDL_SetHintWithPriority", CallingConvention = CallingConvention.Cdecl)]
-		private static extern unsafe SDL_bool INTERNAL_SDL_SetHintWithPriority(
+		private static extern unsafe bool INTERNAL_SDL_SetHintWithPriority(
 			byte* name,
 			byte* value,
 			SDL_HintPriority priority
 		);
-		public static unsafe SDL_bool SDL_SetHintWithPriority(
+		public static unsafe bool SDL_SetHintWithPriority(
 			string name,
 			string value,
 			SDL_HintPriority priority
@@ -871,13 +835,13 @@ namespace SDL3
 
 		/* Only available in 2.0.5 or higher. */
 		[DllImport(nativeLibName, EntryPoint = "SDL_GetHintBoolean", CallingConvention = CallingConvention.Cdecl)]
-		private static extern unsafe SDL_bool INTERNAL_SDL_GetHintBoolean(
+		private static extern unsafe bool INTERNAL_SDL_GetHintBoolean(
 			byte* name,
-			SDL_bool default_value
+			bool default_value
 		);
-		public static unsafe SDL_bool SDL_GetHintBoolean(
+		public static unsafe bool SDL_GetHintBoolean(
 			string name,
-			SDL_bool default_value
+			bool default_value
 		) {
 			int utf8NameBufSize = Utf8Size(name);
 			byte* utf8Name = stackalloc byte[utf8NameBufSize];
@@ -1854,19 +1818,19 @@ namespace SDL3
 
 		/* window refers to an SDL_Window* */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_GetWindowGrab(IntPtr window);
+		public static extern bool SDL_GetWindowGrab(IntPtr window);
 
 		/* window refers to an SDL_Window*
 		 * Only available in 2.0.16 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_GetWindowKeyboardGrab(IntPtr window);
+		public static extern bool SDL_GetWindowKeyboardGrab(IntPtr window);
 
 		/* window refers to an SDL_Window*
 		 * Only available in 2.0.16 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_GetWindowMouseGrab(IntPtr window);
+		public static extern bool SDL_GetWindowMouseGrab(IntPtr window);
 
 		/* window refers to an SDL_Window* */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
@@ -1980,10 +1944,10 @@ namespace SDL3
 		public static extern void SDL_GL_UnloadLibrary();
 
 		[DllImport(nativeLibName, EntryPoint = "SDL_GL_ExtensionSupported", CallingConvention = CallingConvention.Cdecl)]
-		private static extern unsafe SDL_bool INTERNAL_SDL_GL_ExtensionSupported(
+		private static extern unsafe bool INTERNAL_SDL_GL_ExtensionSupported(
 			byte* extension
 		);
-		public static unsafe SDL_bool SDL_GL_ExtensionSupported(string extension)
+		public static unsafe bool SDL_GL_ExtensionSupported(string extension)
 		{
 			int utf8ExtensionBufSize = Utf8Size(extension);
 			byte* utf8Extension = stackalloc byte[utf8ExtensionBufSize];
@@ -2059,7 +2023,7 @@ namespace SDL3
 		public static extern void SDL_HideWindow(IntPtr window);
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_IsScreenSaverEnabled();
+		public static extern bool SDL_IsScreenSaverEnabled();
 
 		/* window refers to an SDL_Window* */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
@@ -2143,7 +2107,7 @@ namespace SDL3
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
 		public static extern void SDL_SetWindowGrab(
 			IntPtr window,
-			SDL_bool grabbed
+			bool grabbed
 		);
 
 		/* window refers to an SDL_Window*
@@ -2152,7 +2116,7 @@ namespace SDL3
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
 		public static extern void SDL_SetWindowKeyboardGrab(
 			IntPtr window,
-			SDL_bool grabbed
+			bool grabbed
 		);
 
 		/* window refers to an SDL_Window*
@@ -2161,7 +2125,7 @@ namespace SDL3
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
 		public static extern void SDL_SetWindowMouseGrab(
 			IntPtr window,
-			SDL_bool grabbed
+			bool grabbed
 		);
 
 
@@ -2208,7 +2172,7 @@ namespace SDL3
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
 		public static extern void SDL_SetWindowBordered(
 			IntPtr window,
-			SDL_bool bordered
+			bool bordered
 		);
 
 		/* window refers to an SDL_Window* */
@@ -2227,7 +2191,7 @@ namespace SDL3
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
 		public static extern void SDL_SetWindowResizable(
 			IntPtr window,
-			SDL_bool resizable
+			bool resizable
 		);
 
 		/* window refers to an SDL_Window*
@@ -2236,7 +2200,7 @@ namespace SDL3
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
 		public static extern void SDL_SetWindowAlwaysOnTop(
 			IntPtr window,
-			SDL_bool on_top
+			bool on_top
 		);
 
 		/* window refers to an SDL_Window* */
@@ -2424,7 +2388,7 @@ namespace SDL3
 		 * This overload allows for IntPtr.Zero (null) to be passed for pNames.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_Vulkan_GetInstanceExtensions(
+		public static extern bool SDL_Vulkan_GetInstanceExtensions(
 			IntPtr window,
 			out uint pCount,
 			IntPtr pNames
@@ -2434,7 +2398,7 @@ namespace SDL3
 		 * Only available in 2.0.6 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_Vulkan_GetInstanceExtensions(
+		public static extern bool SDL_Vulkan_GetInstanceExtensions(
 			IntPtr window,
 			out uint pCount,
 			IntPtr[] pNames
@@ -2446,7 +2410,7 @@ namespace SDL3
 		 * Only available in 2.0.6 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_Vulkan_CreateSurface(
+		public static extern bool SDL_Vulkan_CreateSurface(
 			IntPtr window,
 			IntPtr instance,
 			out ulong surface
@@ -3423,7 +3387,7 @@ namespace SDL3
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
 		public static extern int SDL_RenderSetIntegerScale(
 			IntPtr renderer,
-			SDL_bool enable
+			bool enable
 		);
 
 		/* renderer refers to an SDL_Renderer* */
@@ -3533,7 +3497,7 @@ namespace SDL3
 
 		/* renderer refers to an SDL_Renderer* */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_RenderTargetSupported(
+		public static extern bool SDL_RenderTargetSupported(
 			IntPtr renderer
 		);
 
@@ -3567,7 +3531,7 @@ namespace SDL3
 		 * Only available in 2.0.4 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_RenderIsClipEnabled(IntPtr renderer);
+		public static extern bool SDL_RenderIsClipEnabled(IntPtr renderer);
 
 		/* renderer refers to an SDL_Renderer*
 		 * Only available in 2.0.10 or higher.
@@ -4156,7 +4120,7 @@ namespace SDL3
 		);
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_PixelFormatEnumToMasks(
+		public static extern bool SDL_PixelFormatEnumToMasks(
 			uint format,
 			out int bpp,
 			out uint Rmask,
@@ -4220,18 +4184,18 @@ namespace SDL3
 		}
 
 		/* Only available in 2.0.4 or higher. */
-		public static SDL_bool SDL_PointInRect(ref SDL_Point p, ref SDL_Rect r)
+		public static bool SDL_PointInRect(ref SDL_Point p, ref SDL_Rect r)
 		{
 			return (	(p.x >= r.x) &&
 					(p.x < (r.x + r.w)) &&
 					(p.y >= r.y) &&
 					(p.y < (r.y + r.h))	) ?
-				SDL_bool.SDL_TRUE :
-				SDL_bool.SDL_FALSE;
+				true :
+				false ;
 		}
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_EnclosePoints(
+		public static extern bool SDL_EnclosePoints(
 			[In] SDL_Point[] points,
 			int count,
 			ref SDL_Rect clip,
@@ -4239,20 +4203,20 @@ namespace SDL3
 		);
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasIntersection(
+		public static extern bool SDL_HasIntersection(
 			ref SDL_Rect A,
 			ref SDL_Rect B
 		);
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_IntersectRect(
+		public static extern bool SDL_IntersectRect(
 			ref SDL_Rect A,
 			ref SDL_Rect B,
 			out SDL_Rect result
 		);
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_IntersectRectAndLine(
+		public static extern bool SDL_IntersectRectAndLine(
 			ref SDL_Rect rect,
 			ref int X1,
 			ref int Y1,
@@ -4260,14 +4224,14 @@ namespace SDL3
 			ref int Y2
 		);
 
-		public static SDL_bool SDL_RectEmpty(ref SDL_Rect r)
+		public static bool SDL_RectEmpty(ref SDL_Rect r)
 		{
 			return ((r.w <= 0) || (r.h <= 0)) ?
-				SDL_bool.SDL_TRUE :
-				SDL_bool.SDL_FALSE;
+				true :
+				false;
 		}
 
-		public static SDL_bool SDL_RectEquals(
+		public static bool SDL_RectEquals(
 			ref SDL_Rect a,
 			ref SDL_Rect b
 		) {
@@ -4275,8 +4239,8 @@ namespace SDL3
 					(a.y == b.y) &&
 					(a.w == b.w) &&
 					(a.h == b.h)	) ?
-				SDL_bool.SDL_TRUE :
-				SDL_bool.SDL_FALSE;
+				true :
+				false ;
 		}
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
@@ -4313,7 +4277,7 @@ namespace SDL3
 		}
 
 		[DllImport(nativeLibName, EntryPoint = "SDL_IsShapedWindow", CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_IsShapedWindow(IntPtr window);
+		public static extern bool SDL_IsShapedWindow(IntPtr window);
 
 		public enum WindowShapeMode
 		{
@@ -4644,7 +4608,7 @@ namespace SDL3
 		 * Only available in 2.0.9 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasColorKey(IntPtr surface);
+		public static extern bool SDL_HasColorKey(IntPtr surface);
 
 		/* surface refers to an SDL_Surface* */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
@@ -4729,7 +4693,7 @@ namespace SDL3
 
 		/* surface refers to an SDL_Surface* */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_SetClipRect(
+		public static extern bool SDL_SetClipRect(
 			IntPtr surface,
 			ref SDL_Rect rect
 		);
@@ -4783,7 +4747,7 @@ namespace SDL3
 		 * Only available in 2.0.14 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasSurfaceRLE(
+		public static extern bool SDL_HasSurfaceRLE(
 			IntPtr surface
 		);
 
@@ -4838,7 +4802,7 @@ namespace SDL3
 		#region SDL_clipboard.h
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasClipboardText();
+		public static extern bool SDL_HasClipboardText();
 
 		[DllImport(nativeLibName, EntryPoint = "SDL_GetClipboardText", CallingConvention = CallingConvention.Cdecl)]
 		private static extern IntPtr INTERNAL_SDL_GetClipboardText();
@@ -5505,10 +5469,10 @@ namespace SDL3
 
 		/* Checks to see if certain events are in the event queue */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasEvent(SDL_EventType type);
+		public static extern bool SDL_HasEvent(SDL_EventType type);
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasEvents(
+		public static extern bool SDL_HasEvents(
 			SDL_EventType minType,
 			SDL_EventType maxType
 		);
@@ -5549,16 +5513,16 @@ namespace SDL3
 
 		/* userdata refers to a void* */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		private static extern SDL_bool SDL_GetEventFilter(
+		private static extern bool SDL_GetEventFilter(
 			out IntPtr filter,
 			out IntPtr userdata
 		);
-		public static SDL_bool SDL_GetEventFilter(
+		public static bool SDL_GetEventFilter(
 			out SDL_EventFilter filter,
 			out IntPtr userdata
 		) {
 			IntPtr result = IntPtr.Zero;
-			SDL_bool retval = SDL_GetEventFilter(out result, out userdata);
+			bool retval = SDL_GetEventFilter(out result, out userdata);
 			if (result != IntPtr.Zero)
 			{
 				filter = (SDL_EventFilter) GetDelegateForFunctionPointer<SDL_EventFilter>(
@@ -6296,7 +6260,7 @@ namespace SDL3
 
 		/* Check if unicode input events are enabled */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_IsTextInputActive();
+		public static extern bool SDL_IsTextInputActive();
 
 		/* Stop receiving any text input events, hide onscreen kbd */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
@@ -6306,7 +6270,7 @@ namespace SDL3
 		public static extern void SDL_ClearComposition();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_IsTextInputShown();
+		public static extern bool SDL_IsTextInputShown();
 
 		/* Set the rectangle used for text input, hint for IME */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
@@ -6314,12 +6278,12 @@ namespace SDL3
 
 		/* Does the platform support an on-screen keyboard? */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasScreenKeyboardSupport();
+		public static extern bool SDL_HasScreenKeyboardSupport();
 
 		/* Is the on-screen keyboard shown for a given window? */
 		/* window is an SDL_Window pointer */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_IsScreenKeyboardShown(IntPtr window);
+		public static extern bool SDL_IsScreenKeyboardShown(IntPtr window);
 
 		#endregion
 
@@ -6415,17 +6379,17 @@ namespace SDL3
 
 		/* Enable/Disable relative mouse mode (grabs mouse, rel coords) */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern int SDL_SetRelativeMouseMode(SDL_bool enabled);
+		public static extern int SDL_SetRelativeMouseMode(bool enabled);
 
 		/* Capture the mouse, to track input outside an SDL window.
 		 * Only available in 2.0.4 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern int SDL_CaptureMouse(SDL_bool enabled);
+		public static extern int SDL_CaptureMouse(bool enabled);
 
 		/* Query if the relative mouse mode is enabled */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_GetRelativeMouseMode();
+		public static extern bool SDL_GetRelativeMouseMode();
 
 		/* Create a cursor from bitmap data (amd mask) in MSB format.
 		 * data and mask are byte arrays, and w must be a multiple of 8.
@@ -6639,7 +6603,7 @@ namespace SDL3
 		 * Only available in 2.0.6 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_JoystickGetAxisInitialState(
+		public static extern bool SDL_JoystickGetAxisInitialState(
 			IntPtr joystick,
 			int axis,
 			out short state
@@ -6813,7 +6777,7 @@ namespace SDL3
 
 		/* joystick refers to an SDL_Joystick* */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_JoystickGetAttached(IntPtr joystick);
+		public static extern bool SDL_JoystickGetAttached(IntPtr joystick);
 
 		/* int refers to an SDL_JoystickID, joystick to an SDL_Joystick* */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
@@ -6873,7 +6837,7 @@ namespace SDL3
 
 		/* Only available in 2.0.14 or higher. */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_JoystickIsVirtual(int device_index);
+		public static extern bool SDL_JoystickIsVirtual(int device_index);
 
 		/* IntPtr refers to an SDL_Joystick*.
 		 * Only available in 2.0.14 or higher.
@@ -6909,19 +6873,19 @@ namespace SDL3
 		 * Only available in 2.0.14 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_JoystickHasLED(IntPtr joystick);
+		public static extern bool SDL_JoystickHasLED(IntPtr joystick);
 
 		/* IntPtr refers to an SDL_Joystick*.
 		 * Only available in 2.0.18 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_JoystickHasRumble(IntPtr joystick);
+		public static extern bool SDL_JoystickHasRumble(IntPtr joystick);
 
 		/* IntPtr refers to an SDL_Joystick*.
 		 * Only available in 2.0.18 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_JoystickHasRumbleTriggers(IntPtr joystick);
+		public static extern bool SDL_JoystickHasRumbleTriggers(IntPtr joystick);
 
 		/* IntPtr refers to an SDL_Joystick*.
 		 * Only available in 2.0.14 or higher.
@@ -7120,7 +7084,7 @@ namespace SDL3
 		}
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_IsGameController(int joystick_index);
+		public static extern bool SDL_IsGameController(int joystick_index);
 
 		[DllImport(nativeLibName, EntryPoint = "SDL_GameControllerNameForIndex", CallingConvention = CallingConvention.Cdecl)]
 		private static extern IntPtr INTERNAL_SDL_GameControllerNameForIndex(
@@ -7206,7 +7170,7 @@ namespace SDL3
 
 		/* gamecontroller refers to an SDL_GameController* */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_GameControllerGetAttached(
+		public static extern bool SDL_GameControllerGetAttached(
 			IntPtr gamecontroller
 		);
 
@@ -7439,7 +7403,7 @@ namespace SDL3
 		 * Only available in 2.0.14 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_GameControllerHasLED(
+		public static extern bool SDL_GameControllerHasLED(
 			IntPtr gamecontroller
 		);
 
@@ -7447,7 +7411,7 @@ namespace SDL3
 		 * Only available in 2.0.18 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_GameControllerHasRumble(
+		public static extern bool SDL_GameControllerHasRumble(
 			IntPtr gamecontroller
 		);
 
@@ -7455,7 +7419,7 @@ namespace SDL3
 		 * Only available in 2.0.18 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_GameControllerHasRumbleTriggers(
+		public static extern bool SDL_GameControllerHasRumbleTriggers(
 			IntPtr gamecontroller
 		);
 
@@ -7474,7 +7438,7 @@ namespace SDL3
 		 * Only available in 2.0.14 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_GameControllerHasAxis(
+		public static extern bool SDL_GameControllerHasAxis(
 			IntPtr gamecontroller,
 			SDL_GameControllerAxis axis
 		);
@@ -7483,7 +7447,7 @@ namespace SDL3
 		 * Only available in 2.0.14 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_GameControllerHasButton(
+		public static extern bool SDL_GameControllerHasButton(
 			IntPtr gamecontroller,
 			SDL_GameControllerButton button
 		);
@@ -7523,7 +7487,7 @@ namespace SDL3
 		 * Only available in 2.0.14 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_GameControllerHasSensor(
+		public static extern bool SDL_GameControllerHasSensor(
 			IntPtr gamecontroller,
 			SDL_SensorType type
 		);
@@ -7535,14 +7499,14 @@ namespace SDL3
 		public static extern int SDL_GameControllerSetSensorEnabled(
 			IntPtr gamecontroller,
 			SDL_SensorType type,
-			SDL_bool enabled
+			bool enabled
 		);
 
 		/* gamecontroller refers to an SDL_GameController*.
 		 * Only available in 2.0.14 or higher.
 		 */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_GameControllerIsSensorEnabled(
+		public static extern bool SDL_GameControllerIsSensorEnabled(
 			IntPtr gamecontroller,
 			SDL_SensorType type
 		);
@@ -8472,7 +8436,7 @@ namespace SDL3
 
 		/* id refers to an SDL_TimerID */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_RemoveTimer(int id);
+		public static extern bool SDL_RemoveTimer(int id);
 
 		#endregion
 
@@ -8523,7 +8487,7 @@ namespace SDL3
 		);
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void SDL_iPhoneSetEventPump(SDL_bool enabled);
+		public static extern void SDL_iPhoneSetEventPump(bool enabled);
 
 		/* Android */
 
@@ -8539,13 +8503,13 @@ namespace SDL3
 		public static extern IntPtr SDL_AndroidGetActivity();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_IsAndroidTV();
+		public static extern bool SDL_IsAndroidTV();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_IsChromebook();
+		public static extern bool SDL_IsChromebook();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_IsDeXMode();
+		public static extern bool SDL_IsDeXMode();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
 		public static extern void SDL_AndroidBackButton();
@@ -8578,14 +8542,14 @@ namespace SDL3
 
 		/* Only available in 2.0.14 or higher. */
 		[DllImport(nativeLibName, EntryPoint = "SDL_AndroidRequestPermission", CallingConvention = CallingConvention.Cdecl)]
-		private static unsafe extern SDL_bool INTERNAL_SDL_AndroidRequestPermission(
+		private static unsafe extern bool INTERNAL_SDL_AndroidRequestPermission(
 			byte* permission
 		);
-		public static unsafe SDL_bool SDL_AndroidRequestPermission(
+		public static unsafe bool SDL_AndroidRequestPermission(
 			string permission
 		) {
 			byte* permissionPtr = Utf8EncodeHeap(permission);
-			SDL_bool result = INTERNAL_SDL_AndroidRequestPermission(
+			bool result = INTERNAL_SDL_AndroidRequestPermission(
 				permissionPtr
 			);
 			Marshal.FreeHGlobal((IntPtr) permissionPtr);
@@ -8634,7 +8598,7 @@ namespace SDL3
 		public static extern SDL_WinRT_DeviceFamily SDL_WinRTGetDeviceFamily();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_IsTablet();
+		public static extern bool SDL_IsTablet();
 
 		#endregion
 
@@ -8794,7 +8758,7 @@ namespace SDL3
 
 		/* window refers to an SDL_Window* */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_GetWindowWMInfo(
+		public static extern bool SDL_GetWindowWMInfo(
 			IntPtr window,
 			ref SDL_SysWMinfo info
 		);
@@ -8864,43 +8828,43 @@ namespace SDL3
 		public static extern int SDL_GetCPUCacheLineSize();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasRDTSC();
+		public static extern bool SDL_HasRDTSC();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasAltiVec();
+		public static extern bool SDL_HasAltiVec();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasMMX();
+		public static extern bool SDL_HasMMX();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_Has3DNow();
+		public static extern bool SDL_Has3DNow();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasSSE();
+		public static extern bool SDL_HasSSE();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasSSE2();
+		public static extern bool SDL_HasSSE2();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasSSE3();
+		public static extern bool SDL_HasSSE3();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasSSE41();
+		public static extern bool SDL_HasSSE41();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasSSE42();
+		public static extern bool SDL_HasSSE42();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasAVX();
+		public static extern bool SDL_HasAVX();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasAVX2();
+		public static extern bool SDL_HasAVX2();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasAVX512F();
+		public static extern bool SDL_HasAVX512F();
 
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasNEON();
+		public static extern bool SDL_HasNEON();
 
 		/* Only available in 2.0.1 or higher. */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
@@ -8924,7 +8888,7 @@ namespace SDL3
 
 		/* Only available in SDL 2.0.11 or higher. */
 		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SDL_bool SDL_HasARMSIMD();
+		public static extern bool SDL_HasARMSIMD();
 
 		#endregion
 
