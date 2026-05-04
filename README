@@ -1,12 +1,12 @@
-This is SDL2#, a C# wrapper for SDL2.
+This is SDL3#, a C# wrapper for SDL2.
 
-Project Website: https://github.com/flibitijibibo/SDL2-CS
+Project Website: https://github.com/Gritmaniacs/SDL2-CS
 
 License
 -------
-SDL2 and SDL2# are released under the zlib license. See LICENSE for details.
+SDL3 and SDL3# are released under the zlib license. See LICENSE for details.
 
-About SDL2
+About SDL3
 ----------
 For more information about SDL2, visit the SDL wiki:
 
@@ -24,13 +24,13 @@ The wrapper provides bindings for the following libraries:
 - SDL2_mixer
 - SDL2_ttf
 
-Note that SDL2# will not provide every single SDL2 function. This is due to
+Note that SDL3# will not provide every single SDL3 function. This is due to
 limitations in the C# language that would cause major conflicts with the native
-SDL2 library and its extensions.
+SDL3 library and its extensions.
 
-SDL2# is a pure port of the C headers. The naming schemes for this library will
+SDL3# is a pure port of the C headers. The naming schemes for this library will
 be exactly as they are done in the C library, with little-to-no concern for
-"appropriate" C# style. The namespace indicates that this is SDL2, the class
+"appropriate" C# style. The namespace indicates that this is SDL3, the class
 names will indicate which library file the function/type/value exists in, and
 everything else will be as close to the C version as technically possible.
 

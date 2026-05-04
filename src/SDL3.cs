@@ -1,7 +1,7 @@
-#region License
-/* SDL2# - C# Wrapper for SDL2
+/* SDL3# - C# Wrapper for SDL3
  *
  * Copyright (c) 2013-2024 Ethan Lee.
+ * Copyright (c) 2026 Gritmaniacs
  *
  * This software is provided 'as-is', without any express or implied warranty.
  * In no event will the authors be held liable for any damages arising from
@@ -21,10 +21,7 @@
  *
  * 3. This notice may not be removed or altered from any source distribution.
  *
- * Ethan "flibitijibibo" Lee <flibitijibibo@flibitijibibo.com>
- *
  */
-#endregion
 
 #region Using Statements
 using System;
@@ -36,13 +33,13 @@ using System.Runtime.InteropServices;
 using System.Text;
 #endregion
 
-namespace SDL2
+namespace SDL3
 {
 	public static class SDL
 	{
-		#region SDL2# Variables
+		#region SDL3# Variables
 
-		private const string nativeLibName = "SDL2";
+		private const string nativeLibName = "SDL3";
 
 		#endregion
 
